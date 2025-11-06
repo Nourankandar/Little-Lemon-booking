@@ -39,8 +39,71 @@
 </section>
 <!-- Add your code inside the script tags below  -->
 <script>
-  console.log("Hello");
+  // دالة مساعدة لتحويل الأوقات من صيغة الرقم (10-19) إلى (10:00 AM - 7:00 PM)
+  function formatTime(time) {
+    const hour = parseInt(time);
+    const period = hour < 12 ? 'AM' : 'PM';
+    const displayHour = hour > 12 ? hour - 12 : hour;
+    return `${displayHour.toString().padStart(2, '0')}:00 ${period}`;
+  }
+
+  // مصفوفة لتخزين الأوقات المحجوزة
+  let reserved_slots = []; 
+
+  // دالة لجلب الحجوزات
+  function getBookings() {
+      let date = document.getElementById('id_reservation_date').value;
+      
+      // جلب البيانات من دالة العرض bookings باستخدام Fetch API
+      fetch('bookings?date=' + date)
+          .then(response => response.json())
+          .then(data => {
+              // مسح مصفوفة الأوقات المحجوزة وdiv عرض الحجوزات في كل جلب جديد
+              reserved_slots = []; 
+              let bookings = "";
+              
+              // الجزء الثالث: تحديث عرض الحجوزات والمصفوفة المحجوزة
+              // Run a for loop on the constant data...
+              data.forEach(item => {
+                  console.log(item.fields);
+                  reserved_slots.push(item.fields.reservation_slot);
+                  bookings += `<p>${item.fields.first_name} - ${formatTime(item.fields.reservation_slot)}</p>`;
+              });
+              
+              document.getElementById('displaybookings').innerHTML = bookings;
+
+              // الجزء الرابع: تحديث خيارات التوقيت
+              // Create a variable called slot_options...
+              let slot_options = '<option value="0" disabled>Select time</option>';
+              // Run a for loop for numbers greater than 10 and less than 20... (من 10 إلى 19)
+              for (let i = 10; i < 20; i++) {
+                  const label = formatTime(i);
+                  
+                  if (reserved_slots.includes(i)) {
+                      slot_options += `<option value=${i} disabled>${label}</option>`;
+                  } else {
+                      slot_options += `<option value=${i}>${label}</option>`;
+                  }
+              }
+
+              // تعيين الخيارات المحدثة إلى حقل التوقيت
+              document.getElementById('id_reservation_slot').innerHTML = slot_options;
+          });
+  }
+
+
+  // تهيئة حقل التاريخ
   document.getElementById("id_reservation_date").setAttribute('type', 'date');
+
+  // الجزء الثاني: إضافة مستمع الحدث
+  // Call a function getElementById() over the document with ‘reservation_date’ passed inside it as an argument...
+  document.getElementById('id_reservation_date').addEventListener('change', function() {
+      getBookings();
+  });
+  
+  // لجلب الحجوزات الافتراضية عند تحميل الصفحة
+  getBookings(); 
+
 </script>
 {% endblock %}
 
